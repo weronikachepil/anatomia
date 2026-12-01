@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Анатомія КРОК-1</title>
+<title>КРОК-1: анатомія та гістологія</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -61,6 +61,12 @@ nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{border:none;background:none;color:var(--text);padding:8px 12px;border-radius:6px;font-weight:600;white-space:nowrap;font-size:14.5px}
 nav button:hover,nav button.on{color:var(--blue);background:var(--blue-soft)}
+.subjs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.subjs button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.subjs button small{font-weight:600;color:var(--muted);font-size:12.5px}
+.subjs button:hover{border-color:var(--blue);color:var(--blue)}
+.subjs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.subjs button.on small{color:rgba(255,255,255,.8)}
 
 .wrap{max-width:1100px;margin:0 auto;padding:26px 16px 70px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:24px;margin-bottom:18px}
@@ -215,7 +221,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 16px 30p
 </head>
 <body>
 <div class="topbar"><div class="in">
-  <div class="brand" onclick="go('home')"><div class="lg"><svg viewBox="0 0 24 24"><path d="M19.5 12.6 12 20l-7.5-7.4A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 7.5 6.5z"/><path d="M3.5 12h4l1.5-2.5 2.5 5 2-3.5h7" stroke-width="1.7"/></svg></div><b>Анатомія <span>КРОК-1</span></b></div>
+  <div class="brand" onclick="go('home')"><div class="lg"><svg viewBox="0 0 24 24"><path d="M19.5 12.6 12 20l-7.5-7.4A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 7.5 6.5z"/><path d="M3.5 12h4l1.5-2.5 2.5 5 2-3.5h7" stroke-width="1.7"/></svg></div><b><span id="bname">Анатомія</span> <span>КРОК-1</span></b></div>
   <nav id="nav">
     <button data-v="home" onclick="go('home')">Головна</button>
     <button data-v="new" onclick="startNew()">Тренування</button>
@@ -225,14 +231,23 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px 16px 30p
   </nav>
 </div></div>
 <div class="wrap"><main id="app"></main></div>
-<footer>Анатомія · база тестів КРОК-1 2026 · прогрес зберігається у вашому браузері</footer>
+<footer>Анатомія · гістологія · база тестів КРОК-1 · прогрес зберігається у вашому браузері</footer>
 
 <script src="questions.js"></script>
+<script src="histology.js"></script>
 <script>
-const Q = window.QUESTIONS || [];
+const SUBJ = {
+  anat:{name:'Анатомія', data:window.QUESTIONS||[], key:'krok-anat-v1', h1:'анатомія людини',
+    about:'з офіційної бази 2026 року', ph:'Наприклад: стегнова артерія'},
+  histo:{name:'Гістологія', data:window.QUESTIONS_HISTO||[], key:'krok-histo-v1', h1:'гістологія, цитологія, ембріологія',
+    about:'з гістології, цитології та ембріології', ph:'Наприклад: хондробласти'},
+};
+let SK = 'anat';
+try{ const v = localStorage.getItem('krok-subj'); if(v && SUBJ[v]) SK = v; }catch(e){}
+let Q = SUBJ[SK].data;
 const LETTERS = ['А','Б','В','Г','Д'];
 const BLOCK = 50;
-const KEY = 'krok-anat-v1';
+let KEY = SUBJ[SK].key;
 const ICON = {
   play:'<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
   redo:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.5 10.5h.01M13.5 13.5h.01M10.5 13.5h.01M13.5 10.5h.01"/>',
@@ -245,7 +260,8 @@ const icon = n => `<svg viewBox="0 0 24 24">${ICON[n]}</svg>`;
 
 // ---------- storage ----------
 let S = {p:{}};
-try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) S = Object.assign(S, s); }catch(e){}
+function load(){ S = {p:{}}; try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) S = Object.assign(S, s); }catch(e){} }
+load();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function record(i, ok){ const r = S.p[i] || {c:0,w:0}; ok ? r.c++ : r.w++; r.l = ok?1:0; S.p[i] = r; save(); }
 
@@ -254,7 +270,14 @@ const $app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function counts(ids){ let ok=0,bad=0,seen=0; ids.forEach(i=>{ const r=S.p[i]; if(r){ seen++; r.l?ok++:bad++; } }); return {ok,bad,seen}; }
-const ALL = Q.map((_,i)=>i);
+let ALL = Q.map((_,i)=>i);
+function setSubject(k){
+  SK = k; Q = SUBJ[k].data; KEY = SUBJ[k].key; ALL = Q.map((_,i)=>i); sess = null; load();
+  try{ localStorage.setItem('krok-subj', k); }catch(e){}
+  document.getElementById('bname').textContent = SUBJ[k].name;
+  go('home');
+}
+document.getElementById('bname').textContent = SUBJ[SK].name;
 const errIds = () => ALL.filter(i=>S.p[i] && S.p[i].l===0);
 function setNav(v){ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); }
 
@@ -288,13 +311,15 @@ function viewHome(){
       <small>Правильно ${k.ok} з ${ids.length}${k.bad?` · помилок ${k.bad}`:''}</small>
       <div class="bar"><i style="width:${k.ok/ids.length*100}%;background:var(--ok)"></i><i style="width:${k.bad/ids.length*100}%;background:var(--bad)"></i></div></button>`;
   }
+  const tabs = Object.entries(SUBJ).map(([k,v])=>`<button class="${k===SK?'on':''}" onclick="setSubject('${k}')">${v.name} <small>${v.data.length}</small></button>`).join('');
   $app.innerHTML = `
+  <div class="subjs">${tabs}</div>
   <div class="hero">
     <div class="card welcome">
       <svg class="ecg" viewBox="0 0 800 80" preserveAspectRatio="none"><path d="M0 50h140l12-22 14 42 16-56 14 58 10-22h160l12-22 14 42 16-56 14 58 10-22h160l12-22 14 42 16-56 14 58 10-22h60"/></svg>
       <span class="badge">${icon('pulse')} Ліцензійний іспит · медицина</span>
-      <h1>Підготовка до <span>КРОК-1</span>:<br>анатомія людини</h1>
-      <p>${n} тестових завдань з офіційної бази 2026 року. Тренуйтеся блоками, працюйте над помилками та перевіряйте себе на пробному іспиті.</p>
+      <h1>Підготовка до <span>КРОК-1</span>:<br>${SUBJ[SK].h1}</h1>
+      <p>${n} тестових завдань ${SUBJ[SK].about}. Тренуйтеся блоками, працюйте над помилками та перевіряйте себе на пробному іспиті.</p>
       <div class="row">
         <button class="primary" onclick="startNew()">Почати тренування</button>
         <button onclick="go('examSetup')">Пробний іспит</button>
@@ -440,10 +465,10 @@ function viewResults(){
 
 function viewSearch(){
   $app.innerHTML = `
-  <div class="crumbs"><span onclick="go('home')">Головна</span> / Пошук</div>
+  <div class="crumbs"><span onclick="go('home')">Головна</span> / ${SUBJ[SK].name} / Пошук</div>
   <h1 class="ptitle">Пошук по базі</h1>
   <p class="psub">Введіть слово з питання чи відповіді або номер завдання.</p>
-  <input type="search" class="search" id="sq" placeholder="Наприклад: стегнова артерія">
+  <input type="search" class="search" id="sq" placeholder="${SUBJ[SK].ph}">
   <p class="muted" id="sinfo" style="font-size:14px;font-weight:600;margin:14px 2px"></p>
   <div id="sres"></div>`;
   const inp = document.getElementById('sq');
